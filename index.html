@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saurabh Jaju — Infinite Gallery Portfolio</title>
+<meta name="description" content="Saurabh Jaju, Senior Software Engineer at Emirates in Dubai. Java, Spring, AI Agents and MCP. Beacon, VaultFind, 330 LeetCode solutions accepted, CodeWithJazz.">
+<style>
+:root{--radius:20px;--maxline:65ch}
+*{box-sizing:border-box}
+html[data-theme="gallery"]{--bg:#0d1020;--surface:#171b31;--surface2:#20263f;--text:#f4f5ff;--muted:#c3c8e6;--accent:#ffd166;--on-accent:#1a1400;--border:#3a4166;--focus:#7ee8fa;--danger:#ff8fa3}
+html[data-theme="dark"]{--bg:#0a0a0c;--surface:#17171c;--surface2:#22222a;--text:#f5f5f7;--muted:#c9c9d1;--accent:#8ab4ff;--on-accent:#07122e;--border:#3c3c46;--focus:#ffd166;--danger:#ff8fa3}
+html[data-theme="day"]{--bg:#f6f3ec;--surface:#fffdf7;--surface2:#efe9db;--text:#1c1a15;--muted:#514c40;--accent:#7c3aed;--on-accent:#fff;--border:#c9c0ab;--focus:#005fcc;--danger:#b00020}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+button,input{font:inherit}
+button{min-height:48px;min-width:48px;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;inset-inline-start:12px;top:-80px;z-index:99;background:var(--accent);color:var(--on-accent);padding:14px 18px;border-radius:12px}
+.skip:focus{top:12px}
+header{position:relative;z-index:20;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.brand h1{margin:0;font-size:clamp(1.25rem,3vw,1.8rem);line-height:1.1}
+.brand p{margin:4px 0 0;color:var(--muted);max-width:var(--maxline)}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+fieldset{border:0;margin:0;padding:0}
+legend,.field label{font-size:.82rem;font-weight:700;margin-bottom:6px;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.pan button,.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:10px 14px}
+.seg button[aria-pressed="true"]{border:3px solid var(--accent);text-decoration:underline;text-underline-offset:4px;font-weight:800}
+.seg button[aria-pressed="true"]::before{content:"✓ "}
+main{position:relative;height:calc(100dvh - 118px);min-height:520px}
+#viewport{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 34%),var(--bg)}
+#viewport:active{cursor:grabbing}
+#world{position:absolute;left:0;top:0;width:3840px;height:2880px;will-change:transform}
+.tile{position:absolute;width:1280px;height:960px}
+.card{position:absolute;width:280px;height:260px;text-align:start;vertical-align:top;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 45px rgb(0 0 0/.22)}
+.card .tag{align-self:flex-start;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:5px 10px;font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.card .title{display:block;margin:0;font-size:1.55rem;line-height:1.08}
+.card p{margin:0;color:var(--muted);line-height:1.5;max-width:var(--maxline)}
+.card .meta{margin-top:auto;font-weight:700}
+.card .badge{display:none;font-weight:900}
+.card.selected{border:4px solid var(--accent)}
+.card.selected .title{text-decoration:underline;text-underline-offset:5px}
+.card.selected .badge{display:block}
+.card.match{outline:4px dashed var(--focus);outline-offset:4px}
+.card.dim{opacity:.28}
+.panel{position:absolute;z-index:15;background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--border);border-radius:var(--radius);padding:16px;backdrop-filter:blur(10px)}
+#detail{inset-inline-end:16px;bottom:16px;width:min(380px,calc(100% - 32px));max-height:52%;overflow:auto}
+#detail h2{margin:0 0 8px}
+#detail p{color:var(--muted);line-height:1.6;max-width:var(--maxline)}
+.primary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border-radius:999px;background:var(--accent);color:var(--on-accent);border:2px solid var(--accent);font-weight:900;text-decoration:none}
+.primary[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.reason{font-size:.9rem}
+#tools{inset-inline-start:16px;top:16px;width:min(340px,calc(100% - 32px))}
+.field input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:12px}
+.error{color:var(--danger);font-weight:700;max-width:var(--maxline)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.pan{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.divider{border:0;border-top:1px solid var(--border);margin:16px 0}
+.destructive{margin-inline-start:auto;color:var(--danger);background:transparent;border:1px solid var(--danger);border-radius:999px;padding:10px 14px}
+#empty{display:none;margin-top:12px;border:2px dashed var(--border);border-radius:14px;padding:14px}
+#empty.show{display:block}
+progress{width:100%;height:18px}
+.hint{color:var(--muted);line-height:1.5;max-width:var(--maxline)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:760px){main{height:calc(100dvh - 210px);min-height:480px}#tools{top:10px;inset-inline-start:10px;width:min(300px,calc(100% - 20px))}#detail{inset-inline:10px;bottom:10px;width:auto;max-height:42%}.card{width:260px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#viewport" data-i18n="skip">Skip to gallery</a>
+<header>
+  <div class="brand">
+    <h1>Saurabh Jaju</h1>
+    <p data-i18n="subtitle">Senior Software Engineer at Emirates · Dubai · 10+ years · Java / Spring / AI Agents / MCP</p>
+  </div>
+  <div class="controls">
+    <fieldset><legend data-i18n="language">Language</legend><div class="seg" id="langSeg">
+      <button type="button" data-lang="en" aria-pressed="true">English</button>
+      <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
+      <button type="button" data-lang="ar" aria-pressed="false">العربية</button>
+    </div></fieldset>
+    <fieldset><legend data-i18n="theme">Theme</legend><div class="seg" id="themeSeg">
+      <button type="button" data-theme-choice="gallery" aria-pressed="true" data-i18n="themeGallery">Gallery</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false" data-i18n="themeDark">Dark</button>
+      <button type="button" data-theme-choice="system" aria-pressed="false" data-i18n="themeSystem">System</button>
+      <button type="button" data-theme-choice="day" aria-pressed="false" data-i18n="themeDay">Day</button>
+    </div></fieldset>
+  </div>
+</header>
+
+<main>
+  <div id="viewport" tabindex="0" role="application" aria-describedby="hint status">
+    <div id="world" aria-label="Infinite gallery wall"></div>
+  </div>
+
+  <section class="panel" id="tools" aria-labelledby="toolsTitle">
+    <h2 id="toolsTitle" data-i18n="explore">Explore the wall</h2>
+    <p class="hint" id="hint" data-i18n="hint">Drag in any direction — the wall wraps forever. Or use the arrow buttons, or focus the wall and press arrow keys.</p>
+    <form id="searchForm" novalidate>
+      <div class="field">
+        <label for="q" data-i18n="searchLabel">Search projects and skills</label>
+        <input id="q" name="q" type="search" autocomplete="off" aria-describedby="searchError">
+      </div>
+      <p class="error" id="searchError" role="alert"></p>
+      <div class="row">
+        <button class="primary" type="submit" data-i18n="search">Search</button>
+        <button class="ghost" type="button" id="clearSearch" data-i18n="clear">Clear search</button>
+      </div>
+    </form>
+    <div id="empty" role="status">
+      <strong data-i18n="emptyTitle">No cards match that search.</strong>
+      <p class="hint" data-i18n="emptyBody">Try “Beacon”, “Java” or “LeetCode” — or clear the search to see the whole wall again.</p>
+      <button class="ghost" type="button" id="emptyClear" data-i18n="clear">Clear search</button>
+    </div>
+    <div class="pan" aria-label="Pan gallery">
+      <button type="button" data-pan="0,240" aria-label="Pan up">↑</button>
+      <button type="button" data-pan="0,-240" aria-label="Pan down">↓</button>
+      <button type="button" data-pan="240,0" aria-label="Pan left">←</button>
+      <button type="button" data-pan="-240,0" aria-label="Pan right">→</button>
+    </div>
+    <hr class="divider">
+    <div>
+      <p><strong data-i18n="tour">Guided tour</strong> · <span id="tourStep">1 / 3</span></p>
+      <progress id="tourProgress" value="1" max="3" aria-label="Tour progress"></progress>
+      <div class="row">
+        <button class="ghost" type="button" id="tourBack" data-i18n="back">Back</button>
+        <button class="ghost" type="button" id="tourNext" data-i18n="next">Next</button>
+        <button class="destructive" type="button" id="reset" data-i18n="reset">Reset view</button>
+      </div>
+      <p class="hint" id="tourText"></p>
+    </div>
+  </section>
+
+  <aside class="panel" id="detail" aria-live="polite" aria-labelledby="detailTitle">
+    <h2 id="detailTitle">Beacon</h2>
+    <p id="detailBody"></p>
+    <!-- Primary action always stays in this same place in the detail panel. -->
+    <a class="primary" id="detailLink" href="https://beacon-ctm.pages.dev/" target="_blank" rel="noopener" data-i18n="visit">Visit live project</a>
+    <p class="reason" id="disabledReason"></p>
+  </aside>
+  <p class="sr" id="status" role="status" aria-live="polite"></p>
+</main>
+
+<script>
+"use strict";
+const TILE_W=1280,TILE_H=960,reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cards=[
+{id:"beacon",tag:"Live project",title:"Beacon",url:"https://beacon-ctm.pages.dev/",en:"A live AI project by Saurabh. Open it and try the real thing — no mock-up.",hi:"सौरभ का लाइव AI प्रोजेक्ट। इसे खोलकर असली प्रोजेक्ट आज़माएँ।",ar:"مشروع ذكاء اصطناعي حي من سوراب. افتحه وجرّب المشروع الحقيقي."},
+{id:"vaultfind",tag:"Live project",title:"VaultFind",url:"https://vaultfind.pages.dev/",en:"Local-first secure document vault. Your documents never leave your device.",hi:"लोकल-फर्स्ट सुरक्षित दस्तावेज़ वॉल्ट। आपके दस्तावेज़ आपके डिवाइस से बाहर नहीं जाते।",ar:"خزنة مستندات آمنة تعمل محليًا أولًا. مستنداتك لا تغادر جهازك أبدًا."},
+{id:"leetcode",tag:"DSA",title:"330 LeetCode Accepted",en:"330 Java solutions accepted on LeetCode, including the Blind 75 set.",hi:"LeetCode पर 330 Java समाधान Accepted, Blind 75 सेट सहित।",ar:"330 حلًا بلغة Java مقبولًا على LeetCode، بما في ذلك مجموعة Blind 75."},
+{id:"emirates",tag:"Experience",title:"Emirates · 10+ years",en:"Senior Software Engineer at Emirates in Dubai, with 10+ years of engineering experience.",hi:"दुबई में Emirates में Senior Software Engineer, 10+ वर्षों का अनुभव।",ar:"مهندس برمجيات أول في طيران الإمارات بدبي، بخبرة تزيد عن 10 سنوات."},
+{id:"java",tag:"Core skill",title:"Java & Spring",en:"Backend systems built with Java and Spring — APIs, services and enterprise platforms.",hi:"Java और Spring से बने बैकएंड सिस्टम — API, सेवाएँ और एंटरप्राइज़ प्लेटफ़ॉर्म।",ar:"أنظمة خلفية مبنية بـ Java وSpring — واجهات API وخدمات ومنصات مؤسسية."},
+{id:"agents",tag:"AI",title:"AI Agents",en:"Practical AI agents and tooling that help engineers ship real work faster.",hi:"व्यावहारिक AI एजेंट और टूल जो इंजीनियरों को असली काम तेज़ी से पूरा करने में मदद करते हैं।",ar:"وكلاء ذكاء اصطناعي عمليون وأدوات تساعد المهندسين على إنجاز عمل حقيقي أسرع."},
+{id:"mcp",tag:"AI",title:"MCP",en:"Model Context Protocol servers that connect AI assistants to real tools and data.",hi:"Model Context Protocol सर्वर जो AI सहायकों को असली टूल और डेटा से जोड़ते हैं।",ar:"خوادم Model Context Protocol تصل مساعدي الذكاء الاصطناعي بأدوات وبيانات حقيقية."},
+{id:"codewithjazz",tag:"Content",title:"CodeWithJazz",en:"Saurabh's coding channel — Java, DSA, SQL, Python/AI and engineering notes.",hi:"सौरभ का कोडिंग चैनल — Java, DSA, SQL, Python/AI और इंजीनियरिंग नोट्स।",ar:"قناة سوراب للبرمجة — Java وDSA وSQL وPython/AI وملاحظات هندسية."},
+{id:"dubai",tag:"Base",title:"Dubai, UAE",en:"Based in Dubai, working across UAE and India contexts.",hi:"दुबई में स्थित, UAE और भारत दोनों संदर्भों में काम करते हैं।",ar:"مقيم في دبي، ويعمل في سياقي الإمارات والهند."},
+{id:"sql",tag:"Data",title:"SQL & Data",en:"SQL and data work that supports reliable, well-understood systems.",hi:"SQL और डेटा कार्य जो विश्वसनीय सिस्टम का समर्थन करता है।",ar:"عمل SQL والبيانات الذي يدعم أنظمة موثوقة ومفهومة جيدًا."},
+{id:"oss",tag:"Building",title:"Open-source builds",en:"Java and Spring projects built in the open, one by one, toward shipped versions.",hi:"खुले तौर पर बनाए गए Java और Spring प्रोजेक्ट, एक-एक करके शिप किए गए संस्करणों की ओर।",ar:"مشاريع Java وSpring تُبنى علنًا، واحدًا تلو الآخر، نحو إصدارات منشورة."},
+{id:"contact",tag:"Next step",title:"Work with Saurabh",en:"Interested in Java, Spring, AI Agents or MCP work? Start with the live projects on this wall.",hi:"Java, Spring, AI Agents या MCP काम में रुचि है? इस वॉल के लाइव प्रोजेक्ट से शुरुआत करें।",ar:"مهتم بعمل Java أو Spring أو وكلاء الذكاء الاصطناعي أو MCP؟ ابدأ بالمشاريع الحية على هذا الجدار."}
+];
+const i18n={
+en:{skip:"Skip to gallery",subtitle:"Senior Software Engineer at Emirates · Dubai · 10+ years · Java / Spring / AI Agents / MCP",language:"Language",theme:"Theme",themeGallery:"Gallery",themeDark:"Dark",themeSystem:"System",themeDay:"Day",explore:"Explore the wall",hint:"Drag in any direction — the wall wraps forever. Or use the arrow buttons, or focus the wall and press arrow keys.",searchLabel:"Search projects and skills",search:"Search",clear:"Clear search",emptyTitle:"No cards match that search.",emptyBody:"Try “Beacon”, “Java” or “LeetCode” — or clear the search to see the whole wall again.",tour:"Guided tour",back:"Back",next:"Next",reset:"Reset view",visit:"Visit live project",selected:"✓ Selected",match:"✓ Match",noLink:"No live link for this card — it is experience or a skill, not a deployed project. Pick Beacon or VaultFind for a live demo.",searchError:"Enter at least 2 characters, or clear the search to see every card.",found:n=>n+" matching card(s) highlighted with a dashed outline and ✓ Match.",tourSteps:["Step 1: Beacon — a live AI project.","Step 2: VaultFind — local-first, documents stay on device.","Step 3: 330 LeetCode solutions accepted."]},
+hi:{skip:"गैलरी पर जाएँ",subtitle:"Emirates में Senior Software Engineer · दुबई · 10+ वर्ष · Java / Spring / AI Agents / MCP",language:"भाषा",theme:"थीम",themeGallery:"गैलरी",themeDark:"डार्क",themeSystem:"सिस्टम",themeDay:"दिन",explore:"वॉल देखें",hint:"किसी भी दिशा में खींचें — वॉल हमेशा घूमती रहती है। या तीर बटन इस्तेमाल करें, या वॉल पर फ़ोकस करके तीर कुंजियाँ दबाएँ।",searchLabel:"प्रोजेक्ट और स्किल खोजें",search:"खोजें",clear:"खोज साफ़ करें",emptyTitle:"इस खोज से कोई कार्ड मेल नहीं खाता।",emptyBody:"“Beacon”, “Java” या “LeetCode” आज़माएँ — या पूरी वॉल देखने के लिए खोज साफ़ करें।",tour:"गाइडेड टूर",back:"पीछे",next:"आगे",reset:"व्यू रीसेट करें",visit:"लाइव प्रोजेक्ट देखें",selected:"✓ चयनित",match:"✓ मेल",noLink:"इस कार्ड का लाइव लिंक नहीं है — यह अनुभव या स्किल है, डिप्लॉय किया प्रोजेक्ट नहीं। लाइव डेमो के लिए Beacon या VaultFind चुनें।",searchError:"कम से कम 2 अक्षर लिखें, या हर कार्ड देखने के लिए खोज साफ़ करें।",found:n=>n+" मेल खाते कार्ड डैश आउटलाइन और ✓ मेल के साथ हाइलाइट हैं।",tourSteps:["चरण 1: Beacon — एक लाइव AI प्रोजेक्ट।","चरण 2: VaultFind — लोकल-फर्स्ट, दस्तावेज़ डिवाइस पर रहते हैं।","चरण 3: 330 LeetCode समाधान Accepted।"]},
+ar:{skip:"تخطَّ إلى المعرض",subtitle:"مهندس برمجيات أول في طيران الإمارات · دبي · أكثر من 10 سنوات · Java / Spring / وكلاء الذكاء الاصطناعي / MCP",language:"اللغة",theme:"المظهر",themeGallery:"المعرض",themeDark:"داكن",themeSystem:"النظام",themeDay:"نهاري",explore:"استكشف الجدار",hint:"اسحب في أي اتجاه — الجدار يلتف إلى الأبد. أو استخدم أزرار الأسهم، أو ركّز على الجدار واضغط مفاتيح الأسهم.",searchLabel:"ابحث في المشاريع والمهارات",search:"بحث",clear:"مسح البحث",emptyTitle:"لا توجد بطاقات مطابقة لهذا البحث.",emptyBody:"جرّب «Beacon» أو «Java» أو «LeetCode» — أو امسح البحث لرؤية الجدار كاملًا.",tour:"جولة إرشادية",back:"رجوع",next:"التالي",reset:"إعادة تعيين العرض",visit:"زيارة المشروع الحي",selected:"✓ محدد",match:"✓ مطابق",noLink:"لا يوجد رابط حي لهذه البطاقة — إنها خبرة أو مهارة، وليست مشروعًا منشورًا. اختر Beacon أو VaultFind لعرض حي.",searchError:"أدخل حرفين على الأقل، أو امسح البحث لرؤية كل البطاقات.",found:n=>n+" بطاقة مطابقة مميزة بإطار متقطع و✓ مطابق.",tourSteps:["الخطوة 1: Beacon — مشروع ذكاء اصطناعي حي.","الخطوة 2: VaultFind — محلي أولًا، المستندات تبقى على الجهاز.","الخطوة 3: 330 حل LeetCode مقبول."]}
+};
+let lang=localStorage.getItem("portfolio-gallery-lang")||"en"; // English default; never auto-switch from device locale
+if(!i18n[lang])lang="en";
+let themeChoice=localStorage.getItem("portfolio-gallery-theme")||"gallery"; // current Gallery theme preserved as an option
+let selectedId=localStorage.getItem("portfolio-gallery-selected")||"beacon";
+let ox=Number(localStorage.getItem("portfolio-gallery-ox")||-80),oy=Number(localStorage.getItem("portfolio-gallery-oy")||-60);
+let vx=0,vy=0,tour=0,moved=0;
+const $=s=>document.querySelector(s),world=$("#world"),viewport=$("#viewport"),detail=$("#detail");
+detail.scrollTop=Number(localStorage.getItem("portfolio-gallery-detail-scroll")||0); // scroll preserved
+detail.addEventListener("scroll",()=>localStorage.setItem("portfolio-gallery-detail-scroll",detail.scrollTop));
+
+function build(){
+  world.innerHTML="";
+  for(let ty=0;ty<3;ty++)for(let tx=0;tx<3;tx++){
+    const tile=document.createElement("div");tile.className="tile";
+    tile.style.left=tx*TILE_W+"px";tile.style.top=ty*TILE_H+"px";
+    cards.forEach((c,i)=>{
+      const b=document.createElement("button");b.type="button";b.className="card";b.dataset.id=c.id;
+      b.style.left=(40+(i%4)*320)+"px";b.style.top=(40+Math.floor(i/4)*320)+"px";
+      b.innerHTML=`<span class="tag"></span><span class="badge"></span><span class="title"></span><p></p><span class="meta"></span>`;
+      b.querySelector(".tag").textContent=c.tag;b.querySelector(".title").textContent=c.title;
+      b.querySelector("p").textContent=c[lang];b.querySelector(".meta").textContent=c.url?"↗ "+new URL(c.url).host:"Saurabh Jaju";
+      b.addEventListener("click",()=>{if(moved<7)select(c.id,true)});
+      tile.appendChild(b);
+    });
+    world.appendChild(tile);
+  }
+  paintSelection();
+}
+function applyTransform(){
+  const wx=((ox%TILE_W)+TILE_W)%TILE_W-TILE_W, wy=((oy%TILE_H)+TILE_H)%TILE_H-TILE_H;
+  world.style.transform=`translate(${wx}px,${wy}px)`;
+  localStorage.setItem("portfolio-gallery-ox",ox);localStorage.setItem("portfolio-gallery-oy",oy);
+}
+function select(id,announce){
+  selectedId=id;localStorage.setItem("portfolio-gallery-selected",id);paintSelection();
+  const c=cards.find(x=>x.id===id);$("#detailTitle").textContent=c.title;$("#detailBody").textContent=c[lang];
+  const link=$("#detailLink");
+  if(c.url){link.href=c.url;link.removeAttribute("aria-disabled");link.removeAttribute("tabindex");$("#disabledReason").textContent=""}
+  else{link.removeAttribute("href");link.setAttribute("aria-disabled","true");link.setAttribute("tabindex","-1");$("#disabledReason").textContent=i18n[lang].noLink}
+  if(announce)$("#status").textContent=c.title+". "+c[lang];
+}
+function paintSelection(){
+  document.querySelectorAll(".card").forEach(el=>{
+    const on=el.dataset.id===selectedId;el.classList.toggle("selected",on);
+    el.setAttribute("aria-pressed",on);el.querySelector(".badge").textContent=on?i18n[lang].selected:"";
+  });
+}
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=i18n[lang][el.dataset.i18n]);
+  document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  localStorage.setItem("portfolio-gallery-lang",lang);build();select(selectedId,false);showTour();
+}
+function applyTheme(){
+  const effective=themeChoice==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"day"):themeChoice;
+  document.documentElement.dataset.theme=effective;
+  document.querySelectorAll("#themeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeChoice===themeChoice));
+  localStorage.setItem("portfolio-gallery-theme",themeChoice);
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(themeChoice==="system")applyTheme()});
+$("#langSeg").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(b){lang=b.dataset.lang;applyLang()}});
+$("#themeSeg").addEventListener("click",e=>{const b=e.target.closest("[data-theme-choice]");if(b){themeChoice=b.dataset.themeChoice;applyTheme()}});
+
+// Drag with momentum + wrap
+let dragging=false,lastX=0,lastY=0,lastT=0,raf=0;
+viewport.addEventListener("pointerdown",e=>{if(e.target.closest(".panel"))return;dragging=true;moved=0;vx=vy=0;cancelAnimationFrame(raf);lastX=e.clientX;lastY=e.clientY;lastT=performance.now();viewport.setPointerCapture(e.pointerId)});
+viewport.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;moved+=Math.abs(dx)+Math.abs(dy);ox+=dx;oy+=dy;const now=performance.now(),dt=Math.max(1,now-lastT);vx=dx/dt*16;vy=dy/dt*16;lastX=e.clientX;lastY=e.clientY;lastT=now;applyTransform()});
+function endDrag(){if(!dragging)return;dragging=false;if(reduceMotion)return;
+  const step=()=>{ox+=vx;oy+=vy;vx*=.94;vy*=.94;applyTransform();if(Math.abs(vx)>.3||Math.abs(vy)>.3)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+viewport.addEventListener("pointerup",endDrag);viewport.addEventListener("pointercancel",endDrag);
+viewport.addEventListener("keydown",e=>{
+  const s=e.shiftKey?320:120,map={ArrowLeft:[s,0],ArrowRight:[-s,0],ArrowUp:[0,s],ArrowDown:[0,-s]};
+  if(map[e.key]){e.preventDefault();ox+=map[e.key][0];oy+=map[e.key][1];applyTransform()}
+  if(e.key==="Home"){e.preventDefault();resetView()}
+});
+document.querySelectorAll("[data-pan]").forEach(b=>b.addEventListener("click",()=>{const[a,c]=b.dataset.pan.split(",").map(Number);ox+=a;oy+=c;applyTransform()}));
+function resetView(){ox=-80;oy=-60;vx=vy=0;applyTransform();$("#status").textContent="View reset."}
+$("#reset").addEventListener("click",resetView);
+
+// Search: labels above field, error explains the fix, empty state guides next step
+function clearSearch(){$("#q").value="";$("#searchError").textContent="";$("#empty").classList.remove("show");
+  document.querySelectorAll(".card").forEach(el=>el.classList.remove("match","dim"))}
+$("#clearSearch").addEventListener("click",clearSearch);$("#emptyClear").addEventListener("click",clearSearch);
+$("#searchForm").addEventListener("submit",e=>{e.preventDefault();const q=$("#q").value.trim().toLowerCase();
+  if(q.length===1){$("#searchError").textContent=i18n[lang].searchError;return}
+  $("#searchError").textContent="";if(!q){clearSearch();return}
+  const hits=cards.filter(c=>(c.title+" "+c.tag+" "+c.en).toLowerCase().includes(q));
+  document.querySelectorAll(".card").forEach(el=>{const hit=hits.some(c=>c.id===el.dataset.id);
+    el.classList.toggle("match",hit);el.classList.toggle("dim",!hit);
+    if(hit)el.querySelector(".badge").textContent=i18n[lang].match});
+  $("#empty").classList.toggle("show",hits.length===0);
+  $("#status").textContent=i18n[lang].found(hits.length);
+  if(hits.length)select(hits[0].id,false);
+});
+
+// Guided tour with progress (multi-step flow)
+const tourIds=["beacon","vaultfind","leetcode"];
+function showTour(){$("#tourStep").textContent=(tour+1)+" / 3";$("#tourProgress").value=tour+1;
+  $("#tourText").textContent=i18n[lang].tourSteps[tour];
+  $("#tourBack").disabled=tour===0;$("#tourBack").title=tour===0?"Already on the first step":"";
+  $("#tourNext").disabled=tour===2;$("#tourNext").title=tour===2?"Already on the last step":""}
+$("#tourNext").addEventListener("click",()=>{if(tour<2){tour++;select(tourIds[tour],true);ox-=320;applyTransform();showTour()}});
+$("#tourBack").addEventListener("click",()=>{if(tour>0){tour--;select(tourIds[tour],true);ox+=320;applyTransform();showTour()}});
+
+applyTheme();applyLang();applyTransform();
+</script>
+</body>
+</html>
